@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        background: #0a0c10;
+        color: #eef1f4;
+      }
+      .hero {
+        text-align: center;
+        padding: 24px 16px 8px;
+      }
+      .hero h1 {
+        margin: 0;
+        font-size: 1.65rem;
+        font-weight: 450;
+      }
+      .hero p {
+        margin: 8px 0 0;
+        color: #9aa3ad;
+        font-size: 0.9rem;
+      }
+      .badge {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        background: rgba(90, 140, 110, 0.22);
+        color: #b8e0c8;
+        border: 1px solid rgba(120, 180, 140, 0.25);
+      }
+      #viewport {
+        position: relative;
+        width: 100%;
+        max-width: 1024px;
+        height: min(68vh, 620px);
+        margin: 10px auto;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      #loader {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 12px;
+        background: rgba(8, 10, 14, 0.92);
+        z-index: 5;
+        font-size: 0.9rem;
+        color: #aab4be;
+      }
+      .spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid rgba(255, 255, 255, 0.12);
+        border-top-color: #7ab896;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .hint {
+        text-align: center;
+        color: #6b7280;
+        font-size: 0.76rem;
+        margin: 6px 0 10px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 16px;
+        padding: 8px 16px;
+        max-width: 1024px;
+        margin: 0 auto;
+      }
+      .legend span {
+        font-size: 0.8rem;
+        color: #b0b8c0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 10px;
+        max-width: 1024px;
+        margin: 14px auto 32px;
+        padding: 0 16px;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 10px;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .card h3 {
+        margin: 0 0 4px;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: #7a828a;
+      }
+      .card .val {
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <h1>{title}</h1>
+      <p>{subtitle}</p>
+      <div class="badge" id="mode-badge">3D preview</div>
+    </div>
+    <div id="viewport">
+      <div id="loader">
+        <div class="spinner"></div>
+        <div id="loader-text">Building scene…</div>
+      </div>
+    </div>
+    <div class="hint">Drag to orbit · Scroll to zoom · Double-click to reset view</div>
+    <div class="legend" id="legend"></div>
+    <div class="grid" id="stats"></div>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+      import { Sky } from 'three/addons/objects/Sky.js';
+
+      const SCENE = { scene_json };
+      const IS_FILE = location.protocol === 'file:';
+      const ONLINE_MS = 8000;
+      const ASSETS = {
+        hdri: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_ppsun_1k.hdr',
+        grass: 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_medium_01/grass_medium_01_diff_1k.jpg',
+        gravel: 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_tile/rock_tile_diff_1k.jpg',
+        wood: 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks/wood_planks_diff_1k.jpg',
+        concrete:
+          'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_diff_1k.jpg',
+        mulch: 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg',
+        tree: 'https://vazxmixjsiawhamofees.supabase.co/storage/v1/object/public/models/tree-spruce/model.gltf',
+        shrub: 'https://vazxmixjsiawhamofees.supabase.co/storage/v1/object/public/models/bush/model.gltf',
+      };
+
+      document.getElementById('stats').innerHTML = [
+        ['USDA Zone', SCENE.stats.zone],
+        ['Area', SCENE.stats.area + ' ft²'],
+        ['Plants', SCENE.stats.plants],
+        ['Budget', SCENE.stats.budget],
+        ['Maintenance', SCENE.stats.maintenance],
+      ]
+        .map(([h, v]) => `<div class="card"><h3>${h}</h3><div class="val">${v}</div></div>`)
+        .join('');
+
+      const mount = document.getElementById('viewport');
+      const loaderEl = document.getElementById('loader');
+      const loaderText = document.getElementById('loader-text');
+      const badge = document.getElementById('mode-badge');
+      const W = SCENE.widthFt,
+        D = SCENE.depthFt;
+      const P = SCENE.palette;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      mount.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, mount.clientWidth / mount.clientHeight, 0.2, 280);
+      camera.position.set(W * 0.95, Math.max(W, D) * 0.72, D * 1.25);
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(W / 2, 1.4, D / 2);
+      controls.enableDamping = true;
+      controls.maxPolarAngle = Math.PI / 2.08;
+
+      function withTimeout(promise, ms) {
+        return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+      }
+
+      function addSky() {
+        const sky = new Sky();
+        sky.scale.setScalar(450);
+        scene.add(sky);
+        const sun = new THREE.Vector3();
+        sun.setFromSphericalCoords(1, THREE.MathUtils.degToRad(84), THREE.MathUtils.degToRad(200));
+        sky.material.uniforms.sunPosition.value.copy(sun);
+        sky.material.uniforms.turbidity.value = 8;
+        sky.material.uniforms.rayleigh.value = 2;
+        scene.background = new THREE.Color(0x87a8c4);
+      }
+
+      function makeProcTex(hex, repeat = 4, grain = 120) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 256;
+        const g = c.getContext('2d');
+        const base = new THREE.Color(hex);
+        g.fillStyle = `#${base.getHexString()}`;
+        g.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < grain; i++) {
+          const n = (Math.random() - 0.5) * 28;
+          const col = base.clone().offsetHSL(0, 0, n / 255);
+          g.fillStyle = `#${col.getHexString()}`;
+          g.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 3, 2 + Math.random() * 3);
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(repeat, repeat);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      }
+
+      function matFromTex(tex, rough = 0.85) {
+        return new THREE.MeshStandardMaterial({ map: tex, roughness: rough, metalness: 0.03 });
+      }
+
+      function matColor(hex, rough = 0.85) {
+        return new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.03 });
+      }
+
+      function addLighting() {
+        const sun = new THREE.DirectionalLight(0xfff0dd, 2.1);
+        sun.position.set(W * 0.3, 35, D * 1.5);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.camera.near = 2;
+        sun.shadow.camera.far = 90;
+        sun.shadow.camera.left = -25;
+        sun.shadow.camera.right = 25;
+        sun.shadow.camera.top = 25;
+        sun.shadow.camera.bottom = -25;
+        sun.shadow.bias = -0.0004;
+        scene.add(sun);
+        scene.add(new THREE.HemisphereLight(0xdce8ff, 0x3a5038, 0.4));
+      }
+
+      function buildHardscape(mats) {
+        const lawn = new THREE.Mesh(new THREE.PlaneGeometry(W + 8, D + 8), mats.grass);
+        lawn.rotation.x = -Math.PI / 2;
+        lawn.position.set(W / 2, 0, D / 2);
+        lawn.receiveShadow = true;
+        scene.add(lawn);
+
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 11, 0.5), matColor(0xece8e0, 0.78));
+        wall.position.set(W / 2, 5.5, -0.25);
+        wall.castShadow = true;
+        scene.add(wall);
+
+        const fence = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, 6, 0.25), mats.wood);
+        fence.position.set(W / 2, 3, D + 0.12);
+        fence.castShadow = true;
+        scene.add(fence);
+
+        const patio = SCENE.patio;
+        const tile = 0.98;
+        for (let x = patio.x; x < patio.x + patio.w - 0.01; x += tile) {
+          for (let z = patio.z; z < patio.z + patio.d - 0.01; z += tile) {
+            const pw = Math.min(tile * 0.94, patio.x + patio.w - x);
+            const pd = Math.min(tile * 0.94, patio.z + patio.d - z);
+            const slab = new THREE.Mesh(new RoundedBoxGeometry(pw, 0.16, pd, 2, 0.04), mats.concrete);
+            slab.position.set(x + pw / 2, 0.08, z + pd / 2);
+            slab.castShadow = slab.receiveShadow = true;
+            scene.add(slab);
+          }
+        }
+
+        const path = SCENE.path;
+        const gravelBed = new THREE.Mesh(new THREE.BoxGeometry(path.w, 0.1, path.len), mats.gravel);
+        gravelBed.position.set(path.x + path.w / 2, 0.05, path.z + path.len / 2);
+        gravelBed.receiveShadow = true;
+        scene.add(gravelBed);
+
+        const mulchBed = new THREE.Mesh(new THREE.BoxGeometry(W * 0.35, 0.06, D * 0.55), mats.mulch);
+        mulchBed.position.set(W * 0.82, 0.03, D * 0.62);
+        mulchBed.receiveShadow = true;
+        scene.add(mulchBed);
+
+        const pg = SCENE.pergola;
+        const posts = [
+          [pg.x, pg.z],
+          [pg.x + pg.w, pg.z],
+          [pg.x, pg.z + pg.d],
+          [pg.x + pg.w, pg.z + pg.d],
+        ];
+        posts.forEach(([px, pz]) => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, pg.height, 12), mats.wood);
+          post.position.set(px, pg.height / 2, pz);
+          post.castShadow = true;
+          scene.add(post);
+        });
+        [pg.z, pg.z + pg.d].forEach((z) => {
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(pg.w + 0.4, 0.2, 0.2), mats.wood);
+          beam.position.set(pg.x + pg.w / 2, pg.height, z);
+          beam.castShadow = true;
+          scene.add(beam);
+        });
+        for (let rx = pg.x + 0.15; rx <= pg.x + pg.w - 0.15; rx += 0.5) {
+          const rafter = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, pg.d), mats.wood);
+          rafter.position.set(rx, pg.height - 0.06, pg.z + pg.d / 2);
+          rafter.castShadow = true;
+          scene.add(rafter);
+        }
+
+        const table = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.1, 2.1), matColor(0x1a1816, 0.45));
+        table.position.set(pg.x + pg.w / 2, 2.45, pg.z + pg.d / 2);
+        table.castShadow = true;
+        scene.add(table);
+
+        for (let lz = path.z + 0.8; lz < path.z + path.len - 0.5; lz += 2.4) {
+          const lamp = new THREE.PointLight(0xffc880, 0.45, 8, 2);
+          lamp.position.set(path.x + path.w / 2, 1.2, lz);
+          scene.add(lamp);
+        }
+      }
+
+      function addProceduralPlant(p) {
+        if (p.kind === 'tree') {
+          const trunk = new THREE.Mesh(
+            new THREE.CylinderGeometry(p.r * 0.16, p.r * 0.26, p.h * 0.5, 10),
+            matColor(0x5a4030, 0.92)
+          );
+          trunk.position.set(p.x, p.h * 0.25, p.z);
+          trunk.castShadow = true;
+          scene.add(trunk);
+          for (let i = 0; i < 3; i++) {
+            const crown = new THREE.Mesh(
+              new THREE.IcosahedronGeometry(p.r * (0.75 + i * 0.1), 1),
+              matColor(p.color, 0.82)
+            );
+            crown.position.set(p.x + (i - 1) * p.r * 0.3, p.h * (0.65 + i * 0.1), p.z + (i - 1) * 0.15);
+            crown.castShadow = true;
+            scene.add(crown);
+          }
+        } else if (p.kind === 'shrub') {
+          const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(p.r, 1), matColor(p.color, 0.88));
+          bush.scale.y = 0.7;
+          bush.position.set(p.x, p.r * 0.45, p.z);
+          bush.castShadow = true;
+          scene.add(bush);
+        } else {
+          const clump = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 7), matColor(p.color, 0.9));
+          clump.position.set(p.x, p.h / 2, p.z);
+          clump.castShadow = true;
+          scene.add(clump);
+        }
+      }
+
+      function addGltfPlant(p, treeGltf, bushGltf) {
+        if (p.kind === 'tree' && treeGltf) {
+          const tree = treeGltf.scene.clone(true);
+          tree.traverse((c) => {
+            if (c.isMesh) {
+              c.castShadow = true;
+              c.receiveShadow = true;
+            }
+          });
+          const s = p.h * 0.55;
+          tree.scale.set(s, s, s);
+          tree.position.set(p.x, 0, p.z);
+          scene.add(tree);
+        } else if ((p.kind === 'shrub' || p.kind === 'succulent') && bushGltf) {
+          const bush = bushGltf.scene.clone(true);
+          bush.traverse((c) => {
+            if (c.isMesh) {
+              c.castShadow = true;
+              c.receiveShadow = true;
+            }
+          });
+          const s = p.r * 1.8;
+          bush.scale.set(s, s, s);
+          bush.position.set(p.x, 0, p.z);
+          scene.add(bush);
+        } else {
+          addProceduralPlant(p);
+        }
+      }
+
+      function offlineMats() {
+        return {
+          grass: matFromTex(makeProcTex(P.grass, 8, 180), 0.92),
+          gravel: matFromTex(makeProcTex(P.gravel, 5, 140), 0.95),
+          wood: matFromTex(makeProcTex(P.wood, 3, 100), 0.78),
+          concrete: matFromTex(makeProcTex(P.paver, 4, 90), 0.72),
+          mulch: matFromTex(makeProcTex(P.mulch, 5, 160), 0.98),
+        };
+      }
+
+      async function tryOnlineMats() {
+        const texLoader = new THREE.TextureLoader();
+        texLoader.setCrossOrigin('anonymous');
+        const loadTex = (url, repeat) =>
+          withTimeout(
+            new Promise((res, rej) => {
+              texLoader.load(
+                url,
+                (t) => {
+                  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+                  t.repeat.set(repeat, repeat);
+                  t.colorSpace = THREE.SRGBColorSpace;
+                  res(t);
+                },
+                undefined,
+                rej
+              );
+            }),
+            ONLINE_MS
+          );
+        const [grassT, gravelT, woodT, concreteT, mulchT] = await Promise.all([
+          loadTex(ASSETS.grass, 6),
+          loadTex(ASSETS.gravel, 5),
+          loadTex(ASSETS.wood, 3),
+          loadTex(ASSETS.concrete, 4),
+          loadTex(ASSETS.mulch, 5),
+        ]);
+        return {
+          grass: matFromTex(grassT, 0.92),
+          gravel: matFromTex(gravelT, 0.95),
+          wood: matFromTex(woodT, 0.78),
+          concrete: matFromTex(concreteT, 0.72),
+          mulch: matFromTex(mulchT, 0.98),
+        };
+      }
+
+      async function tryOnlineEnv() {
+        const rgbeLoader = new RGBELoader();
+        const envMap = await withTimeout(
+          new Promise((res, rej) => rgbeLoader.load(ASSETS.hdri, res, undefined, rej)),
+          ONLINE_MS
+        );
+        envMap.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = envMap;
+        scene.background = envMap;
+      }
+
+      async function tryOnlineGltf() {
+        const gltfLoader = new GLTFLoader();
+        const load = (url) =>
+          withTimeout(new Promise((res, rej) => gltfLoader.load(url, res, undefined, rej)), ONLINE_MS);
+        return Promise.all([load(ASSETS.tree), load(ASSETS.shrub)]);
+      }
+
+      function setLegend(mode) {
+        const items =
+          mode === 'online'
+            ? ['Photo grass', 'Stone pavers', 'Gravel path', 'Cedar pergola', 'GLB plants', 'HDRI sky']
+            : [
+                'Procedural grass',
+                'Stone pavers',
+                'Gravel path',
+                'Cedar pergola',
+                'Procedural plants',
+                'Local file mode',
+              ];
+        document.getElementById('legend').innerHTML = items.map((t) => `<span>● ${t}</span>`).join('');
+        badge.textContent =
+          mode === 'online'
+            ? 'Online PBR · photo textures + HDRI'
+            : 'Offline mode · opens from local file (no CDN block)';
+      }
+
+      async function build() {
+        let mode = 'offline';
+        let mats = offlineMats();
+        let treeGltf = null;
+        let bushGltf = null;
+
+        if (!IS_FILE) {
+          loaderText.textContent = 'Loading online textures (optional)…';
+          try {
+            await tryOnlineEnv();
+            mats = await tryOnlineMats();
+            [treeGltf, bushGltf] = await tryOnlineGltf();
+            mode = 'online';
+          } catch (e) {
+            console.warn('Online assets unavailable, using offline procedural', e);
+            addSky();
+          }
+        } else {
+          loaderText.textContent = 'Building offline scene (local file)…';
+          addSky();
+        }
+
+        if (mode === 'offline' && !scene.environment) addSky();
+
+        setLegend(mode);
+        addLighting();
+        buildHardscape(mats);
+        SCENE.plants.forEach((p) => addGltfPlant(p, treeGltf, bushGltf));
+        loaderEl.style.display = 'none';
+      }
+
+      mount.addEventListener('dblclick', () => {
+        camera.position.set(W * 0.95, Math.max(W, D) * 0.72, D * 1.25);
+        controls.target.set(W / 2, 1.4, D / 2);
+        controls.update();
+      });
+      window.addEventListener('resize', () => {
+        const w = mount.clientWidth,
+          h = mount.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      let t = 0;
+      function tick() {
+        requestAnimationFrame(tick);
+        t += 0.002;
+        if (t > 6) {
+          controls.autoRotate = true;
+          controls.autoRotateSpeed = 0.22;
+        }
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      build()
+        .then(tick)
+        .catch((err) => {
+          loaderEl.innerHTML = `<div style="padding:16px;text-align:center">Scene error: ${err.message}<br/>Check network for three.js CDN.</div>`;
+        });
+    </script>
+  </body>
+</html>

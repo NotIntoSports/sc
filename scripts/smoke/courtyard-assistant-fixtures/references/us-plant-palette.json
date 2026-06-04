@@ -1,0 +1,76 @@
+{
+  "plants": [
+    {
+      "id": "lavender",
+      "commonName": "English Lavender",
+      "zones": ["5", "6", "7", "8", "9"],
+      "sun": "Full sun",
+      "water": "Low",
+      "sqFtPerPlant": 2,
+      "notes": "Drought-tolerant once established"
+    },
+    {
+      "id": "black-eyed-susan",
+      "commonName": "Black-eyed Susan",
+      "zones": ["3", "4", "5", "6", "7", "8", "9"],
+      "sun": "Full sun",
+      "water": "Low-medium",
+      "sqFtPerPlant": 1.5,
+      "notes": "Native perennial"
+    },
+    {
+      "id": "switchgrass",
+      "commonName": "Switchgrass",
+      "zones": ["4", "5", "6", "7", "8", "9"],
+      "sun": "Full sun",
+      "water": "Low",
+      "sqFtPerPlant": 4,
+      "notes": "Native ornamental grass"
+    },
+    {
+      "id": "salvia",
+      "commonName": "Autumn Sage",
+      "zones": ["7", "8", "9", "10"],
+      "sun": "Full sun",
+      "water": "Low",
+      "sqFtPerPlant": 2,
+      "notes": "Heat tolerant"
+    },
+    {
+      "id": "boxwood",
+      "commonName": "Boxwood",
+      "zones": ["5", "6", "7", "8", "9"],
+      "sun": "Sun-part shade",
+      "water": "Medium",
+      "sqFtPerPlant": 4,
+      "notes": "Formal hedge edging"
+    },
+    {
+      "id": "hydrangea",
+      "commonName": "Hydrangea",
+      "zones": ["5", "6", "7", "8", "9"],
+      "sun": "Part sun",
+      "water": "Medium",
+      "sqFtPerPlant": 9,
+      "notes": "Structure plant"
+    },
+    {
+      "id": "coneflower",
+      "commonName": "Purple Coneflower",
+      "zones": ["3", "4", "5", "6", "7", "8", "9"],
+      "sun": "Full sun",
+      "water": "Low-medium",
+      "sqFtPerPlant": 2,
+      "notes": "Pollinator magnet"
+    },
+    {
+      "id": "yucca",
+      "commonName": "Yucca",
+      "zones": ["4", "5", "6", "7", "8", "9", "10"],
+      "sun": "Full sun",
+      "water": "Very low",
+      "sqFtPerPlant": 8,
+      "notes": "Xeriscape accent"
+    }
+  ]
+}

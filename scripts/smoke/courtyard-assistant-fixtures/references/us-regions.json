@@ -1,0 +1,90 @@
+{
+  "Austin, TX": {
+    "hardinessZone": "8b",
+    "climate": "Hot humid summers, mild winters",
+    "avgTempSummerF": "95",
+    "avgTempWinterF": "45",
+    "avgRainfallIn": "34",
+    "sunAdvice": "South-facing yards get intense afternoon sun — plan shade structures or drought-tolerant plantings on the south edge.",
+    "waterNote": "Central Texas: consider xeriscape and drip irrigation; water restrictions may apply in drought years.",
+    "fireWise": false,
+    "droughtFlag": true
+  },
+  "Phoenix, AZ": {
+    "hardinessZone": "9b",
+    "climate": "Desert, extremely hot summers, mild winters",
+    "avgTempSummerF": "106",
+    "avgTempWinterF": "55",
+    "avgRainfallIn": "8",
+    "sunAdvice": "Full sun year-round; prioritize shade ramadas and heat-reflective hardscape colors.",
+    "waterNote": "Xeriscape strongly recommended; check municipal water rebate programs (demo note only).",
+    "fireWise": false,
+    "droughtFlag": true
+  },
+  "Denver, CO": {
+    "hardinessZone": "5b",
+    "climate": "Cold winters, low humidity, intense sun at altitude",
+    "avgTempSummerF": "88",
+    "avgTempWinterF": "30",
+    "avgRainfallIn": "15",
+    "sunAdvice": "South exposure valuable for shoulder seasons; wind exposure common — stake new trees.",
+    "waterNote": "Irrigation required; winterize lines before first hard freeze (typically Oct–Nov).",
+    "fireWise": true,
+    "droughtFlag": true
+  },
+  "Seattle, WA": {
+    "hardinessZone": "8b",
+    "climate": "Marine west coast, mild wet winters, dry-ish summers",
+    "avgTempSummerF": "75",
+    "avgTempWinterF": "42",
+    "avgRainfallIn": "38",
+    "sunAdvice": "North-facing areas stay damp — improve drainage; south spots suit patios and sun beds.",
+    "waterNote": "Dry summer irrigation helps new plantings; moss-prone areas need drainage planning.",
+    "fireWise": false,
+    "droughtFlag": false
+  },
+  "Chicago, IL": {
+    "hardinessZone": "6a",
+    "climate": "Continental, cold winters, warm humid summers",
+    "avgTempSummerF": "84",
+    "avgTempWinterF": "26",
+    "avgRainfallIn": "37",
+    "sunAdvice": "Maximize south and west patio exposure for shorter warm season.",
+    "waterNote": "Frost depth affects footings; winterize irrigation; salt from sidewalks can harm edge plantings.",
+    "fireWise": false,
+    "droughtFlag": false
+  },
+  "Miami, FL": {
+    "hardinessZone": "10b",
+    "climate": "Tropical / subtropical, hot humid year-round",
+    "avgTempSummerF": "90",
+    "avgTempWinterF": "68",
+    "avgRainfallIn": "62",
+    "sunAdvice": "Shade structures highly valuable; plan for hurricane-rated fixtures in production builds.",
+    "waterNote": "Heavy rainfall — prioritize drainage swales and permeable pavers near structures.",
+    "fireWise": false,
+    "droughtFlag": false
+  },
+  "Portland, OR": {
+    "hardinessZone": "8b",
+    "climate": "Mild wet winters, warm dry summers",
+    "avgTempSummerF": "80",
+    "avgTempWinterF": "40",
+    "avgRainfallIn": "43",
+    "sunAdvice": "East-west lot: south patio for summer evenings; account for overcast shoulder seasons.",
+    "waterNote": "Summer drought irrigation common; rain gardens help stormwater (check local code).",
+    "fireWise": true,
+    "droughtFlag": false
+  },
+  "Charlotte, NC": {
+    "hardinessZone": "8a",
+    "climate": "Humid subtropical, hot summers, mild winters",
+    "avgTempSummerF": "89",
+    "avgTempWinterF": "42",
+    "avgRainfallIn": "41",
+    "sunAdvice": "Southern exposure supports warm-season turf and entertaining spaces.",
+    "waterNote": "Clay soils common — amend planting beds for drainage.",
+    "fireWise": false,
+    "droughtFlag": false
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "currency": "USD",
+  "disclaimer": "Demo reference prices only — not live retail quotes",
+  "tiers": ["budget", "mid", "premium"],
+  "materials": {
+    "concrete-pavers-basic": {
+      "name": "Concrete Pavers (basic)",
+      "unit": "sq ft",
+      "category": "hardscape",
+      "prices": { "budget": 4.5, "mid": 7.0, "premium": 11.0 },
+      "wasteFactor": 0.1
+    },
+    "natural-stone-pavers": {
+      "name": "Natural Stone Pavers",
+      "unit": "sq ft",
+      "category": "hardscape",
+      "prices": { "budget": 12.0, "mid": 18.0, "premium": 28.0 },
+      "wasteFactor": 0.12
+    },
+    "decomposed-granite": {
+      "name": "Decomposed Granite",
+      "unit": "sq ft",
+      "category": "hardscape",
+      "prices": { "budget": 1.5, "mid": 2.5, "premium": 4.0 },
+      "wasteFactor": 0.08
+    },
+    "paver-base": {
+      "name": "Paver Base",
+      "unit": "cubic yard",
+      "category": "base",
+      "prices": { "budget": 35, "mid": 45, "premium": 55 },
+      "depthIn": 4
+    },
+    "sand-bedding": {
+      "name": "Leveling Sand",
+      "unit": "cubic yard",
+      "category": "base",
+      "prices": { "budget": 40, "mid": 50, "premium": 60 },
+      "depthIn": 1
+    },
+    "landscape-fabric": {
+      "name": "Landscape Fabric",
+      "unit": "sq ft",
+      "category": "base",
+      "prices": { "budget": 0.15, "mid": 0.25, "premium": 0.4 },
+      "wasteFactor": 0.05
+    },
+    "mulch": {
+      "name": "Hardwood Mulch",
+      "unit": "cubic yard",
+      "category": "planting",
+      "prices": { "budget": 28, "mid": 38, "premium": 52 },
+      "depthIn": 3
+    },
+    "topsoil": {
+      "name": "Planting Topsoil Mix",
+      "unit": "cubic yard",
+      "category": "planting",
+      "prices": { "budget": 32, "mid": 42, "premium": 58 },
+      "depthIn": 6
+    },
+    "plants-perennial-mix": {
+      "name": "Perennial / Shrub Mix",
+      "unit": "sq ft",
+      "category": "planting",
+      "prices": { "budget": 3.0, "mid": 6.0, "premium": 12.0 },
+      "wasteFactor": 0.0
+    },
+    "drip-irrigation": {
+      "name": "Drip Irrigation Kit",
+      "unit": "linear ft",
+      "category": "irrigation",
+      "prices": { "budget": 1.2, "mid": 2.0, "premium": 3.5 },
+      "wasteFactor": 0.1
+    },
+    "cedar-edging": {
+      "name": "Cedar Landscape Edging",
+      "unit": "linear ft",
+      "category": "edge",
+      "prices": { "budget": 2.5, "mid": 4.0, "premium": 6.5 },
+      "wasteFactor": 0.05
+    },
+    "steel-edging": {
+      "name": "Steel Lawn Edging",
+      "unit": "linear ft",
+      "category": "edge",
+      "prices": { "budget": 4.0, "mid": 6.5, "premium": 10.0 },
+      "wasteFactor": 0.05
+    },
+    "landscape-lighting": {
+      "name": "Path Lights",
+      "unit": "each",
+      "category": "lighting",
+      "prices": { "budget": 25, "mid": 45, "premium": 85 },
+      "defaultQty": 6
+    },
+    "labor-allowance": {
+      "name": "Installation Labor Allowance",
+      "unit": "sq ft",
+      "category": "labor",
+      "prices": { "budget": 8.0, "mid": 14.0, "premium": 22.0 },
+      "wasteFactor": 0.0
+    }
+  },
+  "zoneMaterialMap": {
+    "patio": { "budget": "concrete-pavers-basic", "mid": "concrete-pavers-basic", "premium": "natural-stone-pavers" },
+    "path": { "budget": "decomposed-granite", "mid": "decomposed-granite", "premium": "concrete-pavers-basic" },
+    "planting": { "budget": "plants-perennial-mix", "mid": "plants-perennial-mix", "premium": "plants-perennial-mix" }
+  }
+}
